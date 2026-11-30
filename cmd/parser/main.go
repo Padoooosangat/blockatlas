@@ -56,7 +56,7 @@ func init() {
 }
 
 func main() {
-	defer mq.Close()
+	defer func() { _ = mq.Close() }()
 	var (
 		wg          sync.WaitGroup
 		coinCancel  = make(map[string]context.CancelFunc)

@@ -53,16 +53,16 @@ func (p *Platform) Normalize(action *Action, account string) (types.Tx, error) {
 		// convert to action-specific data
 		dataJSON, err := json.Marshal(action.ActionTrace.Act.Data)
 		if err != nil {
-			return types.Tx{}, errors.New("Unparseable Data field")
+			return types.Tx{}, errors.New("unparseable Data field")
 		}
 		switch action.ActionTrace.Act.Name {
 		case actionTransfer:
 			var actionData ActionDataTransfer
 			if json.Unmarshal(dataJSON, &actionData) != nil {
-				return types.Tx{}, errors.New("Unparseable Data field")
+				return types.Tx{}, errors.New("unparseable Data field")
 			}
 			if actionData.To == contractTreasury {
-				return types.Tx{}, errors.New("Skip tx sent to treasury, usually fee")
+				return types.Tx{}, errors.New("skip tx sent to treasury, usually fee")
 			}
 			from = actionData.From
 			to = actionData.To
@@ -76,7 +76,7 @@ func (p *Platform) Normalize(action *Action, account string) (types.Tx, error) {
 		case actionTransferPubkey:
 			var actionData ActionDataTrnsfiopubky
 			if json.Unmarshal(dataJSON, &actionData) != nil {
-				return types.Tx{}, errors.New("Unparseable Data field")
+				return types.Tx{}, errors.New("unparseable Data field")
 			}
 			from = actionData.Actor
 			to = actorFromPublicKeyOrActor(actionData.PayeePublicKey)
@@ -106,7 +106,7 @@ func (p *Platform) Normalize(action *Action, account string) (types.Tx, error) {
 		tx.Direction = tx.GetTransactionDirection(account)
 		return tx, nil
 	}
-	return types.Tx{}, errors.New("Unknown action")
+	return types.Tx{}, errors.New("unknown action")
 }
 
 func unique(txs types.Txs) types.Txs {
