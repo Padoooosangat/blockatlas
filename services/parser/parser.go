@@ -293,7 +293,6 @@ func getBlockByNumberWithRetry(attempts int, sleep time.Duration, getBlockByNumb
 		}
 		if attempts--; attempts > 0 {
 			// Add some randomness to prevent creating a Thundering Herd
-			rand.Seed(time.Now().UnixNano())
 			jitter := time.Duration(rand.Int63n(int64(sleep)))
 			sleep = sleep + jitter/2
 

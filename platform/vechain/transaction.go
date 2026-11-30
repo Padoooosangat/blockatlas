@@ -74,7 +74,7 @@ func NormalizeTokenTransaction(srcTx Tx, receipt TxReceipt) (types.Txs, error) {
 
 	txs := make(types.Txs, 0)
 
-	if receipt.Outputs == nil || len(receipt.Outputs) == 0 {
+	if len(receipt.Outputs) == 0 {
 		return types.Txs{}, errors.New("NormalizeBlockTransaction: receipt.Outputs not found: " + srcTx.Id)
 	}
 
@@ -285,7 +285,7 @@ func updateTransactionDirection(tx *types.Tx, addr string) {
 
 func getTransactionDirection(sender, recipient, addr string) (types.Direction, error) {
 	if sender != addr && recipient != addr {
-		return "", errors.New("Unknown direction")
+		return "", errors.New("unknown direction")
 	}
 	if sender == addr && recipient == addr {
 		return types.DirectionSelf, nil

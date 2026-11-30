@@ -6,10 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"gopkg.in/yaml.v2"
-	"io/ioutil"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 )
@@ -59,7 +60,7 @@ func matchQueryParams(expected, actual string) bool {
 
 func readFileList(directory string) error {
 	filename := directory + "/datafiles.yaml"
-	yamlFile, err := ioutil.ReadFile(filename)
+	yamlFile, err := os.ReadFile(filename)
 	if err != nil {
 		log.Fatalf("Could not read index err %v file %v", err.Error(), filename)
 		return errors.New("Could not read index file, err " + err.Error() + " file " + filename)
@@ -86,7 +87,7 @@ func readFileList(directory string) error {
 func fieldValueFromJson(json, field string) (string, error) {
 	fieldIdx := strings.Index(json, field)
 	if fieldIdx < 0 {
-		return "", errors.New("Field not found")
+		return "", errors.New("field not found")
 	}
 	rest := json[fieldIdx+len(field)+1:]
 	firstQuote := strings.Index(rest, "\"")
@@ -103,11 +104,11 @@ func fieldValueFromJson(json, field string) (string, error) {
 }
 
 func preprocessRequestJson(j string) string {
-	j = strings.Replace(j, "\"", "", -1)
-	j = strings.Replace(j, "'", "", -1)
-	j = strings.Replace(j, " ", "", -1)
-	j = strings.Replace(j, "\n", "", -1)
-	j = strings.Replace(j, "\t", "", -1)
+	j = strings.ReplaceAll(j, "\"", "")
+	j = strings.ReplaceAll(j, "'", "")
+	j = strings.ReplaceAll(j, " ", "")
+	j = strings.ReplaceAll(j, "\n", "")
+	j = strings.ReplaceAll(j, "\t", "")
 	return j
 }
 
@@ -161,7 +162,7 @@ func findFileForMockURL(mockURL, method, queryParams, requestBody string) (TestD
 		// check request data
 		if len(requestBody) > 0 {
 			// read request file
-			reqFileB, err := ioutil.ReadFile(ff.ReqFile)
+			reqFileB, err := os.ReadFile(ff.ReqFile)
 			if err == nil {
 				expectedRequestData := string(reqFileB)
 				if err = matchRequestDataJson(requestBody, expectedRequestData, ff.ReqField); err != nil {
@@ -184,11 +185,11 @@ func requestHandlerIntern(w http.ResponseWriter, r *http.Request, method, body, 
 		return err
 	}
 	// read and return response
-	b, err := ioutil.ReadFile(basedir + "/" + entry.Filename)
+	b, err := os.ReadFile(basedir + "/" + entry.Filename)
 	if err != nil {
-		return errors.New("Could not read data file for request")
+		return errors.New("could not read data file for request")
 	}
-	fmt.Fprint(w, string(b))
+	_, _ = fmt.Fprint(w, string(b))
 	return nil
 }
 
@@ -196,7 +197,7 @@ func requestHandler(w http.ResponseWriter, r *http.Request, basedir string) {
 	// read body
 	body := ""
 	if r.Method == "POST" {
-		bodyByte, err := ioutil.ReadAll(r.Body)
+		bodyByte, err := io.ReadAll(r.Body)
 		if err == nil {
 			body = string(bodyByte)
 		}
@@ -209,7 +210,7 @@ func requestHandler(w http.ResponseWriter, r *http.Request, basedir string) {
 	// error
 	errorMsg := err.Error()
 	log.Println("ERROR for request:", errorMsg, r.Method, r.URL.Path, r.URL.RawQuery, body)
-	fmt.Fprintf(w, "{\"error\": \""+errorMsg+"\", \"url\": \""+r.URL.Path+"\"")
+	_, _ = fmt.Fprint(w, "{\"error\": \""+errorMsg+"\", \"url\": \""+r.URL.Path+"\"")
 }
 
 func main() {
