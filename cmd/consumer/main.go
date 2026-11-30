@@ -58,7 +58,7 @@ func init() {
 }
 
 func main() {
-	defer mq.Close()
+	defer func() { _ = mq.Close() }()
 
 	// RunTokenIndexerSubscribe requires to fetch data from token apis. Improve later
 	platform.Init(config.Default.Platform)

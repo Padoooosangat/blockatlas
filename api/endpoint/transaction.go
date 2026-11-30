@@ -41,7 +41,7 @@ func GetTransactionsHistory(c *gin.Context, txAPI blockatlas.TxAPI, tokenTxAPI b
 	default:
 		c.AbortWithStatusJSON(
 			http.StatusInternalServerError,
-			errorResponse(errors.New("Failed to find api for that coin")),
+			errorResponse(errors.New("Failed to find api for that coin")), //nolint:staticcheck // ST1005: public API message
 		)
 		return
 	}

@@ -33,6 +33,6 @@ func runMQContainer() error {
 }
 
 func stopMQContainer() error {
-	mq.Close()
+	_ = mq.Close()
 	return mqResource.Close()
 }

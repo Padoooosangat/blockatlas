@@ -7,6 +7,7 @@ import (
 	"github.com/trustwallet/blockatlas/db"
 
 	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/collectors"
 )
 
 var (
@@ -44,8 +45,8 @@ func setupUpdateTrackerMetrics(db *db.Instance) {
 }
 
 func Setup(db *db.Instance) {
-	prometheus.DefaultRegisterer.Unregister(prometheus.NewGoCollector())
-	prometheus.DefaultRegisterer.Unregister(prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
+	prometheus.DefaultRegisterer.Unregister(collectors.NewGoCollector())
+	prometheus.DefaultRegisterer.Unregister(collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
 
 	prometheus.MustRegister(workerBlockParsing)
 
