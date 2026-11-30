@@ -8,7 +8,7 @@ import (
 	"github.com/trustwallet/blockatlas/pkg/blockatlas"
 	"github.com/trustwallet/blockatlas/platform"
 	"github.com/trustwallet/blockatlas/services/tokenindexer"
-	"github.com/trustwallet/golibs/network/middleware"
+	"github.com/trustwallet/blockatlas/pkg/middleware"
 )
 
 func RegisterTransactionsAPI(router gin.IRouter, api blockatlas.Platform) {

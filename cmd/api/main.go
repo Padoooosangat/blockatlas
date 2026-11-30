@@ -7,7 +7,7 @@ import (
 
 	golibsGin "github.com/trustwallet/golibs/network/gin"
 
-	"github.com/trustwallet/golibs/network/middleware"
+	"github.com/trustwallet/blockatlas/pkg/middleware"
 
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"

@@ -4,11 +4,11 @@ import (
 	"context"
 	"time"
 
-	"github.com/trustwallet/golibs/network/middleware"
+	"github.com/trustwallet/blockatlas/pkg/middleware"
 
 	"github.com/trustwallet/blockatlas/platform"
 
-	"github.com/trustwallet/golibs/network/mq"
+	"github.com/trustwallet/blockatlas/pkg/mq"
 
 	"github.com/trustwallet/blockatlas/services/tokenindexer"
 

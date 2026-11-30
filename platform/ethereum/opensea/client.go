@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"github.com/trustwallet/golibs/client"
-	"github.com/trustwallet/golibs/network/middleware"
+	"github.com/trustwallet/blockatlas/pkg/middleware"
 )
 
 type Client struct {

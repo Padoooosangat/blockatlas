@@ -1,9 +1,9 @@
 package internal
 
 import (
-	"github.com/streadway/amqp"
+	amqp "github.com/rabbitmq/amqp091-go"
 	"github.com/trustwallet/blockatlas/db"
-	"github.com/trustwallet/golibs/network/mq"
+	"github.com/trustwallet/blockatlas/pkg/mq"
 )
 
 const (
