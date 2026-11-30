@@ -209,7 +209,7 @@ func requestHandler(w http.ResponseWriter, r *http.Request, basedir string) {
 	// error
 	errorMsg := err.Error()
 	log.Println("ERROR for request:", errorMsg, r.Method, r.URL.Path, r.URL.RawQuery, body)
-	fmt.Fprintf(w, "{\"error\": \""+errorMsg+"\", \"url\": \""+r.URL.Path+"\"")
+	fmt.Fprint(w, "{\"error\": \""+errorMsg+"\", \"url\": \""+r.URL.Path+"\"")
 }
 
 func main() {

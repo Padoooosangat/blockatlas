@@ -1,5 +1,10 @@
-FROM golang:1.13.6-stretch
+FROM debian:bookworm-slim
 ARG SERVICE
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --no-create-home --shell /usr/sbin/nologin blockatlas
 COPY ./bin/$SERVICE /app/main
 COPY ./config.yml /config/
+USER blockatlas
 ENTRYPOINT ["/app/main", "-c", "/config/config.yml"]
