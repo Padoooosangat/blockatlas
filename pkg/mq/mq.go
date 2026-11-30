@@ -178,10 +178,21 @@ func (q Queue) RunConsumer(consumer Consumer, options ConsumerOptions, ctx conte
 		log.Fatal("mq: consume ", string(q), ": ", err)
 	}
 
+	// On return: stop feeding workers, wait for in-flight callbacks to
+	// ack/reject, and only then (earlier defer) close the channel, so acks are
+	// not lost and messages are not redelivered and processed twice.
 	jobs := make(chan amqp.Delivery)
-	defer close(jobs)
+	var wg sync.WaitGroup
+	defer func() {
+		close(jobs)
+		wg.Wait()
+	}()
 	for w := 0; w < options.Workers; w++ {
-		go worker(jobs, consumer, options)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			worker(jobs, consumer, options)
+		}()
 	}
 
 	for {
