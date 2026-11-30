@@ -5,7 +5,6 @@ THIS REPO IS NO LONGER MAINTAINED
 ---
 
 ![Go Version](https://img.shields.io/github/go-mod/go-version/TrustWallet/blockatlas)
-[![codecov](https://codecov.io/gh/trustwallet/blockatlas/branch/master/graph/badge.svg)](https://codecov.io/gh/trustwallet/blockatlas)
 [![Go Report Card](https://goreportcard.com/badge/trustwallet/blockatlas)](https://goreportcard.com/report/TrustWallet/blockatlas)
 
 > BlockAtlas is a clean explorer API and transaction observer for cryptocurrencies.
