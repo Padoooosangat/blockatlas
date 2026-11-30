@@ -90,3 +90,13 @@ func TestCacheMiddleware_LargeBodyBypassesCache(t *testing.T) {
 	assert.Equal(t, len(big), gotLen, "handler must still see the full body")
 	assert.Equal(t, 0, responseCache.ItemCount())
 }
+
+func TestCacheMiddleware_ErrorsAreNoStore(t *testing.T) {
+	responseCache.Flush()
+	status, calls := http.StatusInternalServerError, 0
+	r := newRouter(&status, &calls)
+
+	w := get(r, "/x")
+	assert.Equal(t, http.StatusInternalServerError, w.Code)
+	assert.Equal(t, "no-store", w.Header().Get("Cache-Control"))
+}

@@ -30,16 +30,18 @@ type cachedResponse struct {
 var responseCache = gocache.New(5*time.Minute, 5*time.Minute)
 
 // CacheMiddleware wraps handle and caches successful (200) responses in memory
-// for expiration, keyed by method, URL and request body. Every response
-// carries a matching Cache-Control max-age header.
+// for expiration, keyed by method, URL and request body. 200 responses carry a
+// matching Cache-Control max-age; other statuses get no-store so clients and
+// proxies do not keep serving errors.
 func CacheMiddleware(expiration time.Duration, handle gin.HandlerFunc) gin.HandlerFunc {
 	maxAge := fmt.Sprintf("max-age=%d", uint(expiration.Seconds()))
 	return func(c *gin.Context) {
-		c.Header("Cache-Control", maxAge)
-
 		key, ok := cacheKey(c)
 		if !ok {
+			rec := &recordingWriter{ResponseWriter: c.Writer, maxAge: maxAge, noRecord: true}
+			c.Writer = rec
 			handle(c)
+			c.Writer = rec.ResponseWriter
 			return
 		}
 
@@ -55,7 +57,7 @@ func CacheMiddleware(expiration time.Duration, handle gin.HandlerFunc) gin.Handl
 			return
 		}
 
-		rec := &recordingWriter{ResponseWriter: c.Writer}
+		rec := &recordingWriter{ResponseWriter: c.Writer, maxAge: maxAge}
 		c.Writer = rec
 		handle(c)
 		c.Writer = rec.ResponseWriter
@@ -93,16 +95,38 @@ type readCloser struct {
 	io.Closer
 }
 
-// recordingWriter passes the response through and keeps a copy of the body,
-// up to maxCachedRespSize.
+// recordingWriter passes the response through, sets Cache-Control from the
+// final status just before headers are sent, and keeps a copy of the body up
+// to maxCachedRespSize.
 type recordingWriter struct {
 	gin.ResponseWriter
-	buf      bytes.Buffer
-	overflow bool
+	maxAge     string
+	headerDone bool
+	noRecord   bool
+	buf        bytes.Buffer
+	overflow   bool
+}
+
+func (w *recordingWriter) setCacheControl() {
+	if w.headerDone {
+		return
+	}
+	w.headerDone = true
+	if w.Status() == http.StatusOK {
+		w.Header().Set("Cache-Control", w.maxAge)
+	} else {
+		w.Header().Set("Cache-Control", "no-store")
+	}
+}
+
+func (w *recordingWriter) WriteHeaderNow() {
+	w.setCacheControl()
+	w.ResponseWriter.WriteHeaderNow()
 }
 
 func (w *recordingWriter) record(n int, write func()) {
-	if w.overflow {
+	w.setCacheControl()
+	if w.noRecord || w.overflow {
 		return
 	}
 	if w.buf.Len()+n > maxCachedRespSize {

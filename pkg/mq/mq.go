@@ -154,17 +154,26 @@ func (e Exchange) Publish(body []byte) error {
 }
 
 // RunConsumer consumes the queue with options.Workers goroutines until ctx is
-// cancelled or the delivery channel closes.
+// cancelled or the delivery channel closes. Each consumer gets its own AMQP
+// channel, so its prefetch limit applies to it alone.
 func (q Queue) RunConsumer(consumer Consumer, options ConsumerOptions, ctx context.Context) {
-	c, err := channel()
-	if err != nil {
-		log.Fatal(err)
+	mu.RLock()
+	c := conn
+	mu.RUnlock()
+	if c == nil {
+		log.Fatal(errNotInitialized)
 	}
-	// Qos must be set before Consume to apply to this consumer.
-	if err := c.Qos(options.PrefetchLimit, 0, true); err != nil {
+	consumerCh, err := c.Channel()
+	if err != nil {
+		log.Fatal("mq: open channel for ", string(q), ": ", err)
+	}
+	defer func() { _ = consumerCh.Close() }()
+
+	// Per-consumer prefetch (global=false), set before Consume so it applies.
+	if err := consumerCh.Qos(options.PrefetchLimit, 0, false); err != nil {
 		log.Error("mq: no qos limit: ", err)
 	}
-	deliveries, err := c.Consume(string(q), "", false, false, false, false, nil)
+	deliveries, err := consumerCh.Consume(string(q), "", false, false, false, false, nil)
 	if err != nil {
 		log.Fatal("mq: consume ", string(q), ": ", err)
 	}
