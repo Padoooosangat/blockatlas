@@ -1,4 +1,4 @@
-FROM golang:1.13.6-stretch
+FROM golang:1.27.4-bookworm
 ARG SERVICE
 COPY ./bin/$SERVICE /app/main
 COPY ./config.yml /config/
