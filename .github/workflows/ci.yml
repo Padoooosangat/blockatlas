@@ -29,8 +29,6 @@ jobs:
       - name: Lint
         run: make lint
 
-      - name: Upload coverage
-        run: bash <(curl -s https://codecov.io/bash) -f coverage.txt
 
   integration:
     name: Integration
