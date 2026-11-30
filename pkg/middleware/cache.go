@@ -13,6 +13,14 @@ import (
 	gocache "github.com/patrickmn/go-cache"
 )
 
+// Limits that keep the public, unauthenticated response cache bounded:
+// unique query strings or request bodies cannot grow memory without limit.
+const (
+	maxCacheEntries   = 1024
+	maxKeyBodyBytes   = 64 << 10 // larger request bodies bypass the cache
+	maxCachedRespSize = 1 << 20  // larger responses are served but not stored
+)
+
 type cachedResponse struct {
 	status int
 	header http.Header
@@ -22,14 +30,20 @@ type cachedResponse struct {
 var responseCache = gocache.New(5*time.Minute, 5*time.Minute)
 
 // CacheMiddleware wraps handle and caches successful (200) responses in memory
-// for expiration, keyed by request URL and body. Every response carries a
-// matching Cache-Control max-age header.
+// for expiration, keyed by method, URL and request body. Every response
+// carries a matching Cache-Control max-age header.
 func CacheMiddleware(expiration time.Duration, handle gin.HandlerFunc) gin.HandlerFunc {
 	maxAge := fmt.Sprintf("max-age=%d", uint(expiration.Seconds()))
 	return func(c *gin.Context) {
-		key := cacheKey(c)
+		c.Header("Cache-Control", maxAge)
 
-		if v, ok := responseCache.Get(key); ok {
+		key, ok := cacheKey(c)
+		if !ok {
+			handle(c)
+			return
+		}
+
+		if v, found := responseCache.Get(key); found {
 			cached := v.(cachedResponse)
 			h := c.Writer.Header()
 			for k, vals := range cached.header {
@@ -43,11 +57,11 @@ func CacheMiddleware(expiration time.Duration, handle gin.HandlerFunc) gin.Handl
 
 		rec := &recordingWriter{ResponseWriter: c.Writer}
 		c.Writer = rec
-		c.Header("Cache-Control", maxAge)
 		handle(c)
 		c.Writer = rec.ResponseWriter
 
-		if !c.IsAborted() && rec.Status() == http.StatusOK {
+		if !c.IsAborted() && rec.Status() == http.StatusOK && !rec.overflow &&
+			responseCache.ItemCount() < maxCacheEntries {
 			responseCache.Set(key, cachedResponse{
 				status: http.StatusOK,
 				header: rec.Header().Clone(),
@@ -57,28 +71,54 @@ func CacheMiddleware(expiration time.Duration, handle gin.HandlerFunc) gin.Handl
 	}
 }
 
-func cacheKey(c *gin.Context) string {
+// cacheKey hashes method, URL and body. It reports false, leaving the body
+// intact for the handler, when the body is too large to be worth caching.
+func cacheKey(c *gin.Context) (string, bool) {
 	var body []byte
 	if c.Request.Body != nil {
-		body, _ = io.ReadAll(c.Request.Body)
+		read, _ := io.ReadAll(io.LimitReader(c.Request.Body, maxKeyBodyBytes+1))
+		if len(read) > maxKeyBodyBytes {
+			c.Request.Body = readCloser{io.MultiReader(bytes.NewReader(read), c.Request.Body), c.Request.Body}
+			return "", false
+		}
+		body = read
 		c.Request.Body = io.NopCloser(bytes.NewReader(body))
 	}
 	sum := sha256.Sum256(append([]byte(c.Request.Method+" "+c.Request.URL.String()+"\n"), body...))
-	return base64.RawURLEncoding.EncodeToString(sum[:])
+	return base64.RawURLEncoding.EncodeToString(sum[:]), true
 }
 
-// recordingWriter passes the response through and keeps a copy of the body.
+type readCloser struct {
+	io.Reader
+	io.Closer
+}
+
+// recordingWriter passes the response through and keeps a copy of the body,
+// up to maxCachedRespSize.
 type recordingWriter struct {
 	gin.ResponseWriter
-	buf bytes.Buffer
+	buf      bytes.Buffer
+	overflow bool
+}
+
+func (w *recordingWriter) record(n int, write func()) {
+	if w.overflow {
+		return
+	}
+	if w.buf.Len()+n > maxCachedRespSize {
+		w.overflow = true
+		w.buf = bytes.Buffer{}
+		return
+	}
+	write()
 }
 
 func (w *recordingWriter) Write(b []byte) (int, error) {
-	w.buf.Write(b)
+	w.record(len(b), func() { w.buf.Write(b) })
 	return w.ResponseWriter.Write(b)
 }
 
 func (w *recordingWriter) WriteString(s string) (int, error) {
-	w.buf.WriteString(s)
+	w.record(len(s), func() { w.buf.WriteString(s) })
 	return w.ResponseWriter.WriteString(s)
 }

@@ -1,8 +1,11 @@
 package middleware
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -55,4 +58,35 @@ func TestCacheMiddleware_DoesNotCacheErrors(t *testing.T) {
 
 	assert.Equal(t, 2, calls)
 	assert.Equal(t, http.StatusBadGateway, w.Code)
+}
+
+func TestCacheMiddleware_EntryLimit(t *testing.T) {
+	responseCache.Flush()
+	status, calls := http.StatusOK, 0
+	r := newRouter(&status, &calls)
+
+	for i := 0; i < maxCacheEntries+50; i++ {
+		get(r, "/x?junk="+strconv.Itoa(i))
+	}
+	assert.Equal(t, maxCacheEntries, responseCache.ItemCount())
+}
+
+func TestCacheMiddleware_LargeBodyBypassesCache(t *testing.T) {
+	responseCache.Flush()
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	var gotLen int
+	r.POST("/p", CacheMiddleware(time.Minute, func(c *gin.Context) {
+		b, _ := io.ReadAll(c.Request.Body)
+		gotLen = len(b)
+		c.String(http.StatusOK, "ok")
+	}))
+
+	big := strings.Repeat("a", maxKeyBodyBytes+10)
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/p", strings.NewReader(big)))
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, len(big), gotLen, "handler must still see the full body")
+	assert.Equal(t, 0, responseCache.ItemCount())
 }
