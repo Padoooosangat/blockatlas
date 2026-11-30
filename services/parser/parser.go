@@ -10,7 +10,7 @@ import (
 
 	"github.com/trustwallet/blockatlas/db/models"
 
-	"github.com/getsentry/raven-go"
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 
 	"math/rand"
 	"sort"
@@ -101,7 +101,7 @@ func parse(params Params) {
 			"blocks":          blocks,
 			"lastParsedBlock": lastParsedBlock,
 			"currentBlock":    currentBlock,
-			"tags":            raven.Tags{{Key: "coin", Value: params.Api.Coin().Handle}},
+			"tags":            errtracking.Tags{"coin": params.Api.Coin().Handle},
 		}).Error(err)
 		time.Sleep(params.ParsingBlocksInterval)
 		return
@@ -210,9 +210,7 @@ func FetchBlocks(params Params, lastParsedBlock, currentBlock int64) ([]types.Bl
 			"coin":   params.Api.Coin().Handle,
 			"count":  len(errorsList),
 			"blocks": errorsList,
-			"tags": raven.Tags{
-				{Key: "coin", Value: params.Api.Coin().Handle},
-			},
+			"tags":   errtracking.Tags{"coin": params.Api.Coin().Handle},
 		}).Error("Fetch Blocks Errors")
 
 		return []types.Block{}, fmt.Errorf("unable to fetch blocks: %d: %d", lastParsedBlock, currentBlock)

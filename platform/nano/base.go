@@ -1,9 +1,9 @@
 package nano
 
 import (
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 	"github.com/trustwallet/golibs/client"
 	"github.com/trustwallet/golibs/coin"
-	"github.com/trustwallet/golibs/network/middleware"
 )
 
 type Platform struct {
@@ -12,7 +12,7 @@ type Platform struct {
 
 func Init(api string) *Platform {
 	p := &Platform{
-		client: Client{client.InitJSONClient(api, middleware.SentryErrorHandler)},
+		client: Client{client.InitJSONClient(api, errtracking.HTTPErrorHandler)},
 	}
 	return p
 }

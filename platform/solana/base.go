@@ -1,9 +1,9 @@
 package solana
 
 import (
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 	"github.com/trustwallet/golibs/client"
 	"github.com/trustwallet/golibs/coin"
-	"github.com/trustwallet/golibs/network/middleware"
 )
 
 type Platform struct {
@@ -11,7 +11,7 @@ type Platform struct {
 }
 
 func Init(api string) *Platform {
-	return &Platform{client: Client{client.InitJSONClient(api, middleware.SentryErrorHandler)}}
+	return &Platform{client: Client{client.InitJSONClient(api, errtracking.HTTPErrorHandler)}}
 }
 
 func (p *Platform) Coin() coin.Coin {

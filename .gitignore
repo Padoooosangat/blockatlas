@@ -93,3 +93,6 @@ __debug_bin
 
 # npm-installed stuff
 node_modules
+
+# Local secrets for docker-compose
+.env

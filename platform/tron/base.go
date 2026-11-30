@@ -1,9 +1,9 @@
 package tron
 
 import (
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 	"github.com/trustwallet/golibs/client"
 	"github.com/trustwallet/golibs/coin"
-	"github.com/trustwallet/golibs/network/middleware"
 )
 
 type Platform struct {
@@ -11,7 +11,7 @@ type Platform struct {
 }
 
 func Init(api, apiKey string) *Platform {
-	request := client.InitClient(api, middleware.SentryErrorHandler)
+	request := client.InitClient(api, errtracking.HTTPErrorHandler)
 	//TODO: Add when ready
 	//request.Headers = map[string]string{"TRON-PRO-API-KEY": apiKey}
 	return &Platform{

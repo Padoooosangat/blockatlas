@@ -4,8 +4,8 @@ import (
 	"strconv"
 
 	"github.com/mitchellh/mapstructure"
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 	"github.com/trustwallet/golibs/client"
-	"github.com/trustwallet/golibs/network/middleware"
 )
 
 type Client struct {
@@ -13,7 +13,7 @@ type Client struct {
 }
 
 func InitClient(url string) Client {
-	return Client{client.InitClient(url, middleware.SentryErrorHandler)}
+	return Client{client.InitClient(url, errtracking.HTTPErrorHandler)}
 }
 
 func (c *Client) GetBlockchainInfo() (info *ChainInfo, err error) {

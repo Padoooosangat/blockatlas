@@ -106,6 +106,12 @@ make start
 
 ### Docker
 
+Set the database password first. Copy the example file and replace the placeholder with your own value (`.env` is git-ignored):
+
+```shell
+cp .env.example .env
+```
+
 Build and run all services:
 
 ```shell

@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/trustwallet/golibs/network/middleware"
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 
 	"github.com/trustwallet/golibs/client"
 	"github.com/trustwallet/golibs/types"
@@ -17,7 +17,7 @@ type Client struct {
 }
 
 func InitClient(url, apiKey string) Client {
-	c := Client{client.InitClient(url, middleware.SentryErrorHandler)}
+	c := Client{client.InitClient(url, errtracking.HTTPErrorHandler)}
 	c.Headers["apikey"] = apiKey
 	return c
 }

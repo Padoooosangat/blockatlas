@@ -6,8 +6,8 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 	"github.com/trustwallet/golibs/client"
-	"github.com/trustwallet/golibs/network/middleware"
 )
 
 const (
@@ -20,7 +20,7 @@ type Client struct {
 }
 
 func InitClient(url string) *Client {
-	c := Client{client.InitClient(url, middleware.SentryErrorHandler)}
+	c := Client{client.InitClient(url, errtracking.HTTPErrorHandler)}
 	return &c
 }
 
@@ -58,9 +58,9 @@ func fetchTokenURI(uri string) (info CollectionInfo, err error) {
 
 	var c client.Request
 	if strings.HasPrefix(url.Scheme, httpScheme) {
-		c = client.InitClient(uri, middleware.SentryErrorHandler)
+		c = client.InitClient(uri, errtracking.HTTPErrorHandler)
 	} else if strings.HasPrefix(url.Scheme, ipfsScheme) {
-		c = client.InitClient(ipfsGatewayUrl(url), middleware.SentryErrorHandler)
+		c = client.InitClient(ipfsGatewayUrl(url), errtracking.HTTPErrorHandler)
 	} else {
 		return info, errors.New("not supported url scheme: " + url.Scheme)
 	}

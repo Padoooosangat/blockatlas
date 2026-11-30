@@ -1,9 +1,9 @@
 package cosmos
 
 import (
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 	"github.com/trustwallet/golibs/client"
 	"github.com/trustwallet/golibs/coin"
-	"github.com/trustwallet/golibs/network/middleware"
 )
 
 type Platform struct {
@@ -14,7 +14,7 @@ type Platform struct {
 func Init(coin uint, api string) *Platform {
 	return &Platform{
 		CoinIndex: coin,
-		client:    Client{client.InitClient(api, middleware.SentryErrorHandler)},
+		client:    Client{client.InitClient(api, errtracking.HTTPErrorHandler)},
 	}
 }
 

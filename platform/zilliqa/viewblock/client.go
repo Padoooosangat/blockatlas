@@ -3,8 +3,8 @@ package viewblock
 import (
 	"fmt"
 
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 	"github.com/trustwallet/golibs/client"
-	"github.com/trustwallet/golibs/network/middleware"
 )
 
 type Client struct {
@@ -12,7 +12,7 @@ type Client struct {
 }
 
 func InitClient(api, apiKey string) Client {
-	c := Client{client.InitClient(api, middleware.SentryErrorHandler)}
+	c := Client{client.InitClient(api, errtracking.HTTPErrorHandler)}
 	c.Headers["X-APIKEY"] = apiKey
 	return c
 }

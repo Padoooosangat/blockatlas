@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 	"github.com/trustwallet/golibs/network/middleware"
 
 	"github.com/trustwallet/blockatlas/platform"
@@ -43,7 +44,7 @@ func init() {
 
 	internal.InitConfig(confPath)
 
-	if err := middleware.SetupSentry(config.Default.Sentry.DSN); err != nil {
+	if err := errtracking.Setup(config.Default.Sentry.DSN); err != nil {
 		log.Error(err)
 	}
 	internal.InitMQ(config.Default.Observer.Rabbitmq.URL)

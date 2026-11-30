@@ -2,7 +2,7 @@ package main
 
 import (
 	"github.com/trustwallet/blockatlas/config"
-	"github.com/trustwallet/golibs/network/middleware"
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 	"github.com/trustwallet/golibs/network/mq"
 
 	log "github.com/sirupsen/logrus"
@@ -36,7 +36,7 @@ func init() {
 func main() {
 	log.Info("Start setup")
 
-	if err := middleware.SetupSentry(config.Default.Sentry.DSN); err != nil {
+	if err := errtracking.Setup(config.Default.Sentry.DSN); err != nil {
 		log.Error(err)
 	}
 

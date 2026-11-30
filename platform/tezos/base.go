@@ -1,9 +1,9 @@
 package tezos
 
 import (
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 	"github.com/trustwallet/golibs/client"
 	"github.com/trustwallet/golibs/coin"
-	"github.com/trustwallet/golibs/network/middleware"
 )
 
 type Platform struct {
@@ -14,9 +14,9 @@ type Platform struct {
 
 func Init(api, rpc, baker string) *Platform {
 	p := &Platform{
-		client:      Client{client.InitClient(api, middleware.SentryErrorHandler)},
-		rpcClient:   RpcClient{client.InitClient(rpc, middleware.SentryErrorHandler)},
-		bakerClient: BakerClient{client.InitClient(baker, middleware.SentryErrorHandler)},
+		client:      Client{client.InitClient(api, errtracking.HTTPErrorHandler)},
+		rpcClient:   RpcClient{client.InitClient(rpc, errtracking.HTTPErrorHandler)},
+		bakerClient: BakerClient{client.InitClient(baker, errtracking.HTTPErrorHandler)},
 	}
 	p.client.SetTimeout(35)
 	return p

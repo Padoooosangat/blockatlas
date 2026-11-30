@@ -1,12 +1,12 @@
 package ethereum
 
 import (
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 	"github.com/trustwallet/blockatlas/platform/bitcoin/blockbook"
 	"github.com/trustwallet/blockatlas/platform/ethereum/bounce"
 	"github.com/trustwallet/blockatlas/platform/ethereum/opensea"
 	"github.com/trustwallet/golibs/client"
 	"github.com/trustwallet/golibs/coin"
-	"github.com/trustwallet/golibs/network/middleware"
 )
 
 type Platform struct {
@@ -18,7 +18,7 @@ type Platform struct {
 func InitWithBlockbook(coinType uint, blockbookApi string) *Platform {
 	return &Platform{
 		CoinIndex: coinType,
-		client:    &blockbook.Client{Request: client.InitClient(blockbookApi, middleware.SentryErrorHandler)},
+		client:    &blockbook.Client{Request: client.InitClient(blockbookApi, errtracking.HTTPErrorHandler)},
 	}
 }
 

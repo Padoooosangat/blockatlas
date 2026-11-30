@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/trustwallet/golibs/network/middleware"
+	"github.com/trustwallet/blockatlas/internal/errtracking"
 
 	"github.com/trustwallet/blockatlas/pkg/blockatlas"
 	"github.com/trustwallet/golibs/client"
@@ -15,7 +15,7 @@ type Client struct {
 }
 
 func InitClient(url, apiKey string) Client {
-	request := client.InitClient(url, middleware.SentryErrorHandler)
+	request := client.InitClient(url, errtracking.HTTPErrorHandler)
 	request.Headers = map[string]string{"X-Indexer-API-Token": apiKey}
 	return Client{request}
 }
@@ -44,7 +44,7 @@ func (c *Client) GetTxsInBlock(number int64) ([]Transaction, error) {
 	return resp.Transactions, err
 }
 
-//deprecated, no longer need to support staking
+// deprecated, no longer need to support staking
 func (c *Client) GetAccount(address string) (account *Account, err error) {
 	path := fmt.Sprintf("v2/accounts/%s", address)
 	err = c.Get(&account, path, nil)
