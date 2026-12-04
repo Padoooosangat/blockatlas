@@ -5,7 +5,7 @@ import (
 	"log"
 
 	"github.com/ory/dockertest"
-	"github.com/trustwallet/golibs/network/mq"
+	"github.com/trustwallet/blockatlas/pkg/mq"
 )
 
 var (

@@ -9,16 +9,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/trustwallet/golibs/network/middleware"
+	"github.com/trustwallet/blockatlas/pkg/middleware"
 
 	"github.com/trustwallet/blockatlas/config"
 
 	log "github.com/sirupsen/logrus"
 	"github.com/trustwallet/blockatlas/db"
 	"github.com/trustwallet/blockatlas/internal"
+	"github.com/trustwallet/blockatlas/pkg/mq"
 	"github.com/trustwallet/blockatlas/platform"
 	"github.com/trustwallet/blockatlas/services/parser"
-	"github.com/trustwallet/golibs/network/mq"
 )
 
 const (
