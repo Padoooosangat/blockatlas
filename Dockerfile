@@ -11,7 +11,7 @@ RUN go mod download
 COPY . .
 RUN go build -o bin/blockatlas ./cmd/$SERVICE
 
-FROM alpine:3.22
+FROM alpine:3.24
 RUN apk add --no-cache ca-certificates \
     && addgroup -S blockatlas \
     && adduser -S -G blockatlas -H -s /sbin/nologin blockatlas
